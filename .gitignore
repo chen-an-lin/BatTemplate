@@ -1,0 +1,7 @@
+# 執行產生的 log
+logs/*
+!logs/.gitkeep
+
+# 本機專屬設定 (各主機不同的路徑、帳號等，不進版控)
+config/*.local.ini
+config/jobs/*.local.ini

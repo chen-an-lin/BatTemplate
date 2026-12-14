@@ -1,0 +1,4 @@
+# cmd.exe 需要 CRLF 換行，LF 會導致 goto / call :label 失效
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ini text eol=crlf
