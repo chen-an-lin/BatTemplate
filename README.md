@@ -75,6 +75,7 @@ tools\register_task.bat check_disk     :: 註冊單一 job
 tools\register_task.bat --all          :: 註冊所有 job (底線開頭的除外)
 tools\list_tasks.bat                   :: 查看狀態與上次結果
 tools\unregister_task.bat check_disk   :: 移除
+tools\unregister_task.bat --all        :: 移除全部 job
 ```
 
 排程頻率寫在各 job 的 ini：
@@ -89,6 +90,20 @@ tools\unregister_task.bat check_disk   :: 移除
 排程預設以 `SYSTEM` 身分執行（`global.ini` 的 `TASK_RUN_AS`）。若 job 需要存取網路磁碟，SYSTEM 通常沒有權限，請改在工作排程器 GUI 中設定服務帳號；**不要把密碼寫進設定檔**。
 
 > **看不到排程？** 以 SYSTEM 執行的排程，一般權限開啟的工作排程器不會顯示。請用**系統管理員身分**開啟工作排程器，展開「工作排程器程式庫 → BatTemplate」。`list_tasks.bat` 也需要系統管理員身分執行才看得到。
+
+## Log 異常通報 (alert_log)
+
+`jobs\alert_log.bat` 每分鐘掃描 log **新增的內容**，出現 `[ERROR]` 就發送通知。設定在 `config\jobs\alert_log.ini`，掃描邏輯在 `lib\alert_log.ps1`。
+
+1. 設定 `NOTIFY_METHOD`：`EMAIL`、`TEAMS` 或 `SLACK`（預設 `LOGONLY` 只寫 log，不發送）
+2. EMAIL 填 `SMTP_SERVER`、`MAIL_FROM`、`MAIL_TO`；TEAMS / SLACK 把 Webhook 網址貼到 `config\webhook_url.txt`（不進版控）
+3. 測試發送：`jobs\alert_log.bat --test`
+4. 註冊排程：`tools\register_task.bat alert_log`
+
+- 第一次執行只記錄目前位置，不會通報舊的錯誤
+- 同一個問題在 `REPEAT_HOURS` 小時內只通報一次（比對時忽略時間、百分比與容量數字）
+- 發送失敗時不會更新進度，下次執行會重送
+- 排程沒有執行就不會產生 log，這種情況 alert_log **不會發現**
 
 ## 回傳碼
 

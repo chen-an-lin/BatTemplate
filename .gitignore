@@ -5,3 +5,7 @@ logs/*
 # 本機專屬設定 (各主機不同的路徑、帳號等，不進版控)
 config/*.local.ini
 config/jobs/*.local.ini
+
+# alert_log 的讀取進度與 Webhook 網址 (等同密碼)
+state/
+config/webhook_url.txt
